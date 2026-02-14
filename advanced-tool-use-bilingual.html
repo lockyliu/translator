@@ -1,0 +1,509 @@
+<html><head>
+<meta charset="UTF-8">
+<style>
+body { font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.8; color: #333; max-width: 1200px; margin: 0 auto; padding: 40px; }
+h1 { font-size: 28px; color: #1a1a1a; border-bottom: 3px solid #dca; padding-bottom: 15px; margin-bottom: 30px; }
+h2 { font-size: 20px; color: #333; margin-top: 40px; margin-bottom: 20px; border-left: 4px solid #dca; padding-left: 15px; }
+h3 { font-size: 16px; color: #555; margin-top: 30px; margin-bottom: 15px; }
+.section { margin-bottom: 50px; }
+.en { font-family: Georgia, serif; color: #1a1a1a; margin-bottom: 8px; }
+.zh { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; color: #666; font-size: 0.95em; margin-bottom: 30px; padding-left: 20px; border-left: 2px solid #e0e0e0; }
+p { margin: 0; }
+ul { padding-left: 20px; }
+li { margin-bottom: 10px; }
+.divider { height: 1px; background: #e0e0e0; margin: 40px 0; }
+code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; font-size: 0.9em; }
+pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: Consolas, monospace; font-size: 0.85em; }
+</style>
+</head><body>
+
+<h1>Introducing advanced tool use on the Claude Developer Platform<br>
+<span style="font-size: 22px; color: #666; font-weight: normal; border: none;">Claude 开发者平台高级工具使用功能发布</span></h1>
+
+<div class="section">
+<div class="en">
+<p>The future of AI agents is one where models work seamlessly across hundreds or thousands of tools. An IDE assistant that integrates git operations, file manipulation, package managers, testing frameworks, and deployment pipelines. An operations coordinator that connects Slack, GitHub, Google Drive, Jira, company databases, and dozens of MCP servers simultaneously.</p>
+</div>
+<div class="zh">
+<p>AI Agent 的未来是一个模型能够无缝地在数百或数千个工具上工作的时代。一个集成 git 操作、文件处理、包管理器、测试框架和部署流水线的 IDE 助手。一个同时连接 Slack、GitHub、Google Drive、Jira、公司数据库和数十个 MCP 服务器的运营协调员。</p>
+</div>
+
+<div class="en">
+<p>To build effective agents, they need to work with unlimited tool libraries without stuffing every definition into context upfront. Our blog article on using code execution with MCP discussed how tool results and definitions can sometimes consume 50,000+ tokens before an agent reads a request. Agents should discover and load tools on-demand, keeping only what's relevant for the current task.</p>
+</div>
+<div class="zh">
+<p>为了构建高效的 Agent，它们需要能够在不预先将所有定义塞进上下文的情况下，与无限的工具库协同工作。我们关于使用 MCP 进行代码执行的博客文章讨论了工具结果和定义有时如何在 Agent 读取请求之前消耗 50,000 多个令牌。Agent 应该按需发现和加载工具，只保留与当前任务相关的内容。</p>
+</div>
+
+<div class="en">
+<p>Agents also need the ability to call tools from code. When using natural language tool calling, each invocation requires a full inference pass, and intermediate results pile up in context whether they're useful or not. Code is a natural fit for orchestration logic, such as loops, conditionals, and data transformations. Agents need the flexibility to choose between code执行和推理，根据手头的任务灵活选择。</p>
+</div>
+<div class="zh">
+<p>Agent 还需要能够从代码中调用工具的能力。当使用自然语言工具调用时，每次调用都需要完整的推理过程，中间结果无论是否有用都会堆积在上下文中。代码非常适合编排逻辑，如循环、条件判断和数据转换。Agent 需要灵活性来选择代码执行和推理之间的平衡。</p>
+</div>
+
+<div class="en">
+<p>Agents also need to learn correct tool usage from examples, not just schema definitions. JSON schemas define what's structurally valid, but can't express usage patterns: when to include optional parameters, which combinations make sense, or what conventions your API expects.</p>
+</div>
+<div class="zh">
+<p>Agent 还需要从示例中学习正确的工具使用方法，而不仅仅是模式定义。JSON 模式定义了结构上的有效性，但无法表达使用模式：何时包含可选参数、哪些组合有意义、或者你的 API 期望什么约定。</p>
+</div>
+
+<div class="en">
+<p>Today, we're releasing three features that make this possible:</p>
+<ul>
+<li><strong>Tool Search Tool</strong>, which allows Claude to use search tools to access thousands of tools without consuming its context window</li>
+<li><strong>Programmatic Tool Calling</strong>, which allows Claude to invoke tools in a code execution environment reducing the impact on the model's context window</li>
+<li><strong>Tool Use Examples</strong>, which provides a universal standard for demonstrating how to effectively use a given tool</li>
+</ul>
+</div>
+<div class="zh">
+<p>今天，我们发布了三个实现这一目标的功能：</p>
+<ul>
+<li><strong>工具搜索工具（Tool Search Tool）</strong>：允许 Claude 使用搜索工具访问数千个工具，而不会消耗其上下文窗口</li>
+<li><strong>程序化工具调用（Programmatic Tool Calling）</strong>：允许 Claude 在代码执行环境中调用工具，减少对模型上下文窗口的影响</li>
+<li><strong>工具使用示例（Tool Use Examples）</strong>：提供了一个通用标准，用于演示如何有效使用给定工具</li>
+</ul>
+</div>
+
+<div class="en">
+<p>In internal testing, we've found these features have helped us build things that wouldn't have been possible with conventional tool use patterns. For example, Claude for Excel uses Programmatic Tool Calling to read and modify spreadsheets with thousands of rows without overloading the model's context window.</p>
+</div>
+<div class="zh">
+<p>在内部测试中，我们发现这些功能帮助我们构建了使用传统工具使用模式无法实现的东西。例如，Claude for Excel 使用程序化工具调用来读取和修改包含数千行的电子表格，而不会使模型的上下文窗口过载。</p>
+</div>
+
+<div class="en">
+<p>Based on our experience, we believe these features open up new possibilities for what you can build with Claude.</p>
+</div>
+<div class="zh">
+<p>根据我们的经验，我们相信这些功能为你使用 Claude 构建的内容开辟了新的可能性。</p>
+</div>
+</div>
+
+<h2>Tool Search Tool / 工具搜索工具</h2>
+
+<h3>The challenge / 挑战</h3>
+
+<div class="section">
+<div class="en">
+<p>MCP tool definitions provide important context, but as more servers connect, those tokens can add up. Consider a five-server setup:</p>
+<ul>
+<li>GitHub: 35 tools (~26K tokens)</li>
+<li>Slack: 11 tools (~21K tokens)</li>
+<li>Sentry: 5 tools (~3K tokens)</li>
+<li>Grafana: 5 tools (~3K tokens)</li>
+<li>Splunk: 2 tools (~2K tokens)</li>
+</ul>
+<p>That's 58 tools consuming approximately 55K tokens before the conversation even starts. Add more servers like Jira (which alone uses ~17K tokens) and you're quickly approaching 100K+ token overhead. At Anthropic, we've seen tool definitions consume 134K tokens before optimization.</p>
+</div>
+<div class="zh">
+<p>MCP 工具定义提供了重要的上下文，但随着更多服务器连接，这些令牌会累积起来。考虑一个五服务器设置：</p>
+<ul>
+<li>GitHub：35 个工具（~26K 令牌）</li>
+<li>Slack：11 个工具（~21K 令牌）</li>
+<li>Sentry：5 个工具（~3K 令牌）</li>
+<li>Grafana：5 个工具（~3K 令牌）</li>
+<li>Splunk：2 个工具（~2K 令牌）</li>
+</ul>
+<p>这就是 58 个工具在对话开始前消耗约 55K 令牌。添加更多服务器如 Jira（仅它就使用 ~17K 令牌），你很快就会接近 100K+ 令牌开销。在 Anthropic，我们看到工具定义在优化前消耗了 134K 令牌。</p>
+</div>
+
+<div class="en">
+<p>But token cost isn't the only issue. The most common failures are wrong tool selection and incorrect parameters, especially when tools have similar names like notification-send-user vs. notification-send-channel.</p>
+</div>
+<div class="zh">
+<p>但令牌成本并不是唯一的问题。最常见的失败是错误的工具选择和不正确的参数，特别是当工具具有相似的名称时，如 notification-send-user 与 notification-send-channel。</p>
+</div>
+</div>
+
+<h3>Our solution / 我们的解决方案</h3>
+
+<div class="section">
+<div class="en">
+<p>Instead of loading all tool definitions upfront, the Tool Search Tool discovers tools on-demand. Claude only sees the tools it actually needs for the current task.</p>
+<p>Tool Search Tool preserves 191,300 tokens of context compared to 122,800 with Claude's traditional approach.</p>
+</div>
+<div class="zh">
+<p>工具搜索工具不是预先加载所有工具定义，而是按需发现工具。Claude 只看到它实际需要的当前任务工具。</p>
+<p>工具搜索工具保留了 191,300 令牌的上下文，而 Claude 的传统方法为 122,800。</p>
+</div>
+
+<div class="en">
+<p><strong>Traditional approach:</strong></p>
+<ul>
+<li>All tool definitions loaded upfront (~72K tokens for 50+ MCP tools)</li>
+<li>Conversation history and system prompt compete for remaining space</li>
+<li>Total context consumption: ~77K tokens before any work begins</li>
+</ul>
+</div>
+<div class="zh">
+<p><strong>传统方法：</strong></p>
+<ul>
+<li>预先加载所有工具定义（50+ MCP 工具约 72K 令牌）</li>
+<li>对话历史和系统提示竞争剩余空间</li>
+<li>在任何工作开始前的总上下文消耗：约 77K 令牌</li>
+</ul>
+</div>
+
+<div class="en">
+<p><strong>With the Tool Search Tool:</strong></p>
+<ul>
+<li>Only the Tool Search Tool loaded upfront (~500 tokens)</li>
+<li>Tools discovered on-demand as needed (3-5 relevant tools, ~3K tokens)</li>
+<li>Total context consumption: ~8.7K tokens, preserving 95% of context window</li>
+</ul>
+</div>
+<div class="zh">
+<p><strong>使用工具搜索工具：</strong></p>
+<ul>
+<li>仅预先加载工具搜索工具（约 500 令牌）</li>
+<li>按需发现工具（3-5 个相关工具，约 3K 令牌）</li>
+<li>总上下文消耗：约 8.7K 令牌，保留 95% 的上下文窗口</li>
+</ul>
+</div>
+
+<div class="en">
+<p>This represents an 85% reduction in token usage while maintaining access to your full tool library. Internal testing showed significant accuracy improvements on MCP evaluations when working with large tool libraries. Opus 4 improved from 49% to 74%, and Opus 4.5 improved from 79.5% to 88.1% with Tool Search Tool enabled.</p>
+</div>
+<div class="zh">
+<p>这代表了令牌使用量减少了 85%，同时保持对完整工具库的访问。内部测试显示，在处理大型工具库时，MCP 评估的准确性显著提高。Opus 4 从 49% 提高到 74%，Opus 4.5 从 79.5% 提高到 88.1%。</p>
+</div>
+</div>
+
+<h3>How the Tool Search Tool works / 工具搜索工具的工作原理</h3>
+
+<div class="section">
+<div class="en">
+<p>The Tool Search Tool lets Claude dynamically discover tools instead of loading all definitions upfront. You provide all your tool definitions to the API, but mark tools with <code>defer_loading: true</code> to make them discoverable on-demand. Deferred tools aren't loaded into Claude's context initially. Claude only sees the Tool Search Tool itself plus any tools with <code>defer_loading: false</code> (your most critical, frequently-used tools).</p>
+</div>
+<div class="zh">
+<p>工具搜索工具让 Claude 动态发现工具，而不是预先加载所有定义。你向 API 提供所有工具定义，但使用 <code>defer_loading: true</code> 标记工具，使其可按需发现。延迟工具最初不会加载到 Claude 的上下文中。Claude 只看到工具搜索工具本身加上任何 <code>defer_loading: false</code> 的工具（你最关键、最常用的工具）。</p>
+</div>
+
+<div class="en">
+<p>When Claude needs specific capabilities, it searches for relevant tools. The Tool Search Tool returns references to matching tools, which get expanded into full definitions in Claude's context.</p>
+</div>
+<div class="zh">
+<p>当 Claude 需要特定功能时，它会搜索相关工具。工具搜索工具返回匹配工具的引用，这些引用会在 Claude 的上下文中扩展为完整定义。</p>
+</div>
+
+<div class="en">
+<p>For example, if Claude needs to interact with GitHub, it searches for "github," and only github.createPullRequest and github.listIssues get loaded—not your other 50+ tools from Slack, Jira, and Google Drive.</p>
+</div>
+<div class="zh">
+<p>例如，如果 Claude 需要与 GitHub 交互，它会搜索"github"，只有 github.createPullRequest 和 github.listIssues 被加载——而不是你来自 Slack、Jira 和 Google Drive 的其他 50+ 工具。</p>
+</div>
+
+<div class="en">
+<p>This way, Claude has access to your full tool library while only paying the token cost for tools it actually needs.</p>
+</div>
+<div class="zh">
+<p>这样，Claude 可以访问你的完整工具库，而只支付它实际需要的工具的令牌成本。</p>
+</div>
+</div>
+
+<h3>When to use the Tool Search Tool / 何时使用工具搜索工具</h3>
+
+<div class="section">
+<div class="en">
+<p>Like any architectural decision, enabling the Tool Search Tool involves trade-offs. The feature adds a search step before tool invocation, so it delivers the best ROI when the context savings and accuracy improvements outweigh additional latency.</p>
+<p><strong>Use it when:</strong></p>
+<ul>
+<li>Tool definitions consuming >10K tokens</li>
+<li>Experiencing tool selection accuracy issues</li>
+<li>Building MCP-powered systems with multiple servers</li>
+<li>10+ tools available</li>
+</ul>
+<p><strong>Less beneficial when:</strong></p>
+<ul>
+<li>Small tool library (<10 tools)</li>
+<li>Tools already fit comfortably in context</li>
+</ul>
+</div>
+<div class="zh">
+<p>与任何架构决策一样，启用工具搜索工具涉及权衡。该功能在工具调用之前添加了搜索步骤，因此当上下文节省和准确性改进超过额外延迟时，它提供最佳投资回报。</p>
+<p><strong>在以下情况下使用：</strong></p>
+<ul>
+<li>工具定义消耗 >10K 令牌</li>
+<li>遇到工具选择准确性问题</li>
+<li>构建具有多个服务器的 MCP 驱动系统</li>
+<li>有 10+ 个可用工具</li>
+</ul>
+<p><strong>在以下情况下收益较小：</strong></p>
+<ul>
+<li>小型工具库（<10 个工具）</li>
+<li>工具已经舒适地适合上下文</li>
+</ul>
+</div>
+</div>
+
+<h2>Programmatic Tool Calling / 程序化工具调用</h2>
+
+<h3>The challenge / 挑战</h3>
+
+<div class="section">
+<div class="en">
+<p>Traditional tool calling creates two fundamental problems as workflows become more complex:</p>
+<ul>
+<li><strong>Context pollution from intermediate results:</strong> When Claude analyzes a 10MB log file for error patterns, the entire file enters its context window, even though Claude only needs a summary of error frequencies. When fetching customer data across multiple tables, every record accumulates in context regardless of relevance. These intermediate results consume massive token budgets and can push important information out of the context window entirely.</li>
+<li><strong>Inference overhead and manual synthesis:</strong> Each tool call requires a full model inference pass. After receiving results, Claude must "eyeball" the data to extract relevant information, reason about how pieces fit together, and decide what to do next—all through natural language processing. A five tool workflow means five inference passes plus Claude parsing each result, comparing values, and synthesizing conclusions. This is both slow and error-prone.</li>
+</ul>
+</div>
+<div class="zh">
+<p>随着工作流变得更加复杂，传统工具调用会产生两个根本问题：</p>
+<ul>
+<li><strong>中间结果的上下文污染：</strong> 当 Claude 分析 10MB 日志文件以查找错误模式时，整个文件进入其上下文窗口，即使 Claude 只需要错误频率的摘要。当跨多个表获取客户数据时，每条记录都会累积在上下文中，无论相关性如何。这些中间结果消耗大量令牌预算，并可能将重要信息完全推出上下文窗口。</li>
+<li><strong>推理开销和手动综合：</strong> 每个工具调用都需要完整的模型推理过程。接收结果后，Claude 必须"粗略查看"数据以提取相关信息，推理各部分如何组合，并决定下一步做什么——全部通过自然语言处理。一个包含五个工具的工作流意味着五次推理过程，加上 Claude 解析每个结果、比较值和综合结论。这既慢又容易出错。</li>
+</ul>
+</div>
+</div>
+
+<h3>Our solution / 我们的解决方案</h3>
+
+<div class="section">
+<div class="en">
+<p>Programmatic Tool Calling enables Claude to orchestrate tools through code rather than through individual API round-trips. Instead of Claude requesting tools one at a time with each result being returned to its context, Claude writes code that calls multiple tools, processes their outputs, and controls what information actually enters its context window.</p>
+</div>
+<div class="zh">
+<p>程序化工具调用使 Claude 能够通过代码编排工具，而不是通过单独的 API 往返。Claude 编写调用多个工具的代码，处理它们的输出，并控制哪些信息实际进入其上下文窗口，而不是一次一个地请求工具，每个结果都返回到其上下文。</p>
+</div>
+
+<div class="en">
+<p>Claude excels at writing code and by letting it express orchestration logic in Python rather than through natural language tool invocations, you get more reliable, precise control flow. Loops, conditionals, data transformations, and error handling are all explicit in code rather than implicit in Claude's reasoning.</p>
+</div>
+<div class="zh">
+<p>Claude 擅长编写代码，通过让它用 Python 表达编排逻辑，而不是通过自然语言工具调用，你可以获得更可靠、更精确的控制流。循环、条件判断、数据转换和错误处理都在代码中显式表达，而不是在 Claude 的推理中隐式表达。</p>
+</div>
+</div>
+
+<h3>When to use Programmatic Tool Calling / 何时使用程序化工具调用</h3>
+
+<div class="section">
+<div class="en">
+<p>Programmatic Tool Calling adds a code execution step to your workflow. This extra overhead pays off when the token savings, latency improvements, and accuracy gains are substantial.</p>
+<p><strong>Most beneficial when:</strong></p>
+<ul>
+<li>Processing large datasets where you only need aggregates or summaries</li>
+<li>Running multi-step workflows with three or more dependent tool calls</li>
+<li>Filtering, sorting, or transforming tool results before Claude sees them</li>
+<li>Handling tasks where intermediate data shouldn't influence Claude's reasoning</li>
+<li>Running parallel operations across many items (checking 50 endpoints, for example)</li>
+</ul>
+<p><strong>Less beneficial when:</strong></p>
+<ul>
+<li>Making simple single-tool invocations</li>
+<li>Working on tasks where Claude should see and reason about all intermediate results</li>
+<li>Running quick lookups with small responses</li>
+</ul>
+</div>
+<div class="zh">
+<p>程序化工具调用为你的工作流添加了代码执行步骤。当令牌节省、延迟改进和准确性提升显著时，这种额外开销是值得的。</p>
+<p><strong>最有利于：</strong></p>
+<ul>
+<li>处理大型数据集，你只需要聚合或摘要</li>
+<li>运行具有三个或更多依赖工具调用的多步骤工作流</li>
+<li>在 Claude 看到之前过滤、排序或转换工具结果</li>
+<li>处理中间数据不应影响 Claude 推理的任务</li>
+<li>跨多个项目运行并行操作（例如，检查 50 个端点）</li>
+</ul>
+<p><strong>在以下情况下收益较小：</strong></p>
+<ul>
+<li>进行简单的单工具调用</li>
+<li>处理 Claude 应该查看并推理所有中间结果的任务</li>
+<li>运行响应较小的快速查找</li>
+</ul>
+</div>
+</div>
+
+<h2>Tool Use Examples / 工具使用示例</h2>
+
+<h3>The challenge / 挑战</h3>
+
+<div class="section">
+<div class="en">
+<p>JSON Schema excels at defining structure–types, required fields, allowed enums–but it can't express usage patterns: when to include optional parameters, which combinations make sense, or what conventions your API expects.</p>
+</div>
+<div class="zh">
+<p>JSON 模式擅长定义结构——类型、必填字段、允许的枚举值——但它无法表达使用模式：何时包含可选参数、哪些组合有意义、或者你的 API 期望什么约定。</p>
+</div>
+
+<div class="en">
+<p>The schema defines what's valid, but leaves critical questions unanswered:</p>
+<ul>
+<li><strong>Format ambiguity:</strong> Should due_date use "2024-11-06", "Nov 6, 2024", or "2024-11-06T00:00:00Z"?</li>
+<li><strong>ID conventions:</strong> Is reporter.id a UUID, "USR-12345", or just "12345"?</li>
+<li><strong>Nested structure usage:</strong> When should Claude populate reporter.contact?</li>
+<li><strong>Parameter correlations:</strong> How do escalation.level and escalation.sla_hours relate to priority?</li>
+</ul>
+<p>These ambiguities can lead to malformed tool calls and inconsistent parameter usage.</p>
+</div>
+<div class="zh">
+<p>模式定义了什么是有效的，但留下了关键问题未回答：</p>
+<ul>
+<li><strong>格式歧义：</strong> due_date 应该使用 "2024-11-06"、"Nov 6, 2024" 还是 "2024-11-06T00:00:00Z"？</li>
+<li><strong>ID 约定：</strong> reporter.id 是 UUID、"USR-12345" 还是只是 "12345"？</li>
+<li><strong>嵌套结构使用：</strong> Claude 何时应该填充 reporter.contact？</li>
+<li><strong>参数相关性：</strong> escalation.level 和 escalation.sla_hours 如何与 priority 相关？</li>
+</ul>
+<p>这些歧义可能导致格式错误的工具调用和不一致的参数使用。</p>
+</div>
+</div>
+
+<h3>Our solution / 我们的解决方案</h3>
+
+<div class="section">
+<div class="en">
+<p>Tool Use Examples let you provide sample tool calls directly in your tool definitions. Instead of relying on schema alone, you show Claude concrete usage patterns.</p>
+<p>From these three examples, Claude learns:</p>
+<ul>
+<li><strong>Format conventions:</strong> Dates use YYYY-MM-DD, user IDs follow USR-XXXXX, labels use kebab-case</li>
+<li><strong>Nested structure patterns:</strong> How to construct the reporter object with its nested contact object</li>
+<li><strong>Optional parameter correlations:</strong> Critical bugs have full contact info + escalation with tight SLAs; feature requests have reporter but no contact/escalation; internal tasks have title only</li>
+</ul>
+<p>In our own internal testing, tool use examples improved accuracy from 72% to 90% on complex parameter handling.</p>
+</div>
+<div class="zh">
+<p>工具使用示例让你在工具定义中直接提供示例工具调用。不是仅依赖模式，而是向 Claude 展示具体的使用模式。</p>
+<p>从这三个示例中，Claude 学到：</p>
+<ul>
+<li><strong>格式约定：</strong> 日期使用 YYYY-MM-DD，用户 ID 遵循 USR-XXXXX，标签使用 kebab-case</li>
+<li><strong>嵌套结构模式：</strong> 如何构建 reporter 对象及其嵌套的 contact 对象</li>
+<li><strong>可选参数相关性：</strong> 关键错误有完整的联系信息 + 严格的 SLA 升级；功能请求有 reporter 但没有联系/升级；内部任务只有标题</li>
+</ul>
+<p>在我们自己的内部测试中，工具使用示例在复杂参数处理方面将准确性从 72% 提高到 90%。</p>
+</div>
+</div>
+
+<h3>When to use Tool Use Examples / 何时使用工具使用示例</h3>
+
+<div class="section">
+<div class="en">
+<p>Tool Use Examples add tokens to your tool definitions, so they're most valuable when accuracy improvements outweigh the additional cost.</p>
+<p><strong>Most beneficial when:</strong></p>
+<ul>
+<li>Complex nested structures where valid JSON doesn't imply correct usage</li>
+<li>Tools with many optional parameters and inclusion patterns matter</li>
+<li>APIs with domain-specific conventions not captured in schemas</li>
+<li>Similar tools where examples clarify which one to use (e.g., create_ticket vs create_incident)</li>
+</ul>
+<p><strong>Less beneficial when:</strong></p>
+<ul>
+<li>Simple single-parameter tools with obvious usage</li>
+<li>Standard formats like URLs or emails that Claude already understands</li>
+<li>Validation concerns better handled by JSON Schema constraints</li>
+</ul>
+</div>
+<div class="zh">
+<p>工具使用示例会向你的工具定义添加令牌，因此当准确性改进超过额外成本时，它们最有价值。</p>
+<p><strong>最有利于：</strong></p>
+<ul>
+<li>复杂嵌套结构，其中有效的 JSON 并不意味着正确的使用</li>
+<li>具有许多可选参数且包含模式重要的工具</li>
+<li>具有模式中未捕获的领域特定约定的 API</li>
+<li>示例可以澄清使用哪一个的类似工具（例如，create_ticket 与 create_incident）</li>
+</ul>
+<p><strong>在以下情况下收益较小：</strong></p>
+<ul>
+<li>具有明显使用的简单单参数工具</li>
+<li>Claude 已经理解的标准格式，如 URL 或电子邮件</li>
+<li>通过 JSON 模式约束更好处理的验证问题</li>
+</ul>
+</div>
+</div>
+
+<h2>Best practices / 最佳实践</h2>
+
+<div class="section">
+<div class="en">
+<p>Building agents that take real-world actions means handling scale, complexity, and precision simultaneously. These three features work together to solve different bottlenecks in tool use workflows. Here's how to combine them effectively.</p>
+</div>
+<div class="zh">
+<p>构建采取现实世界行动的 Agent 意味着同时处理规模、复杂性和精度。这三个功能协同工作，解决工具使用工作流中的不同瓶颈。以下是如何有效结合它们。</p>
+</div>
+
+<div class="en">
+<p><strong>Layer features strategically:</strong> Not every agent needs to use all three features for a given task. Start with your biggest bottleneck:</p>
+<ul>
+<li>Context bloat from tool definitions → Tool Search Tool</li>
+<li>Large intermediate results polluting context → Programmatic Tool Calling</li>
+<li>Parameter errors and malformed calls → Tool Use Examples</li>
+</ul>
+<p>This focused approach lets you address the specific constraint limiting your agent's performance, rather than adding complexity upfront.</p>
+</div>
+<div class="zh">
+<p><strong>战略性分层功能：</strong> 不是每个 Agent 都需要对给定任务使用所有三个功能。从你最大的瓶颈开始：</p>
+<ul>
+<li>工具定义导致的上下文膨胀 → 工具搜索工具</li>
+<li>污染上下文的大型中间结果 → 程序化工具调用</li>
+<li>参数错误和格式错误的调用 → 工具使用示例</li>
+</ul>
+<p>这种聚焦方法让你解决限制 Agent 性能的特定约束，而不是预先增加复杂性。</p>
+</div>
+
+<div class="en">
+<p><strong>Set up Tool Search Tool for better discovery:</strong> Tool search matches against names and descriptions, so clear, descriptive definitions improve discovery accuracy.</p>
+</div>
+<div class="zh">
+<p><strong>设置工具搜索工具以获得更好的发现：</strong> 工具搜索匹配名称和描述，因此清晰、描述性的定义提高发现准确性。</p>
+</div>
+
+<div class="en">
+<p><strong>Set up Programmatic Tool Calling for correct execution:</strong> Since Claude writes code to parse tool outputs, document return formats clearly. This helps Claude write correct parsing logic.</p>
+</div>
+<div class="zh">
+<p><strong>设置程序化工具调用以正确执行：</strong> 由于 Claude 编写代码来解析工具输出，因此清楚地记录返回格式。这有助于 Claude 编写正确的解析逻辑。</p>
+</div>
+
+<div class="en">
+<p><strong>Set up Tool Use Examples for parameter accuracy:</strong> Craft examples for behavioral clarity:</p>
+<ul>
+<li>Use realistic data (real city names, plausible prices, not "string" or "value")</li>
+<li>Show variety with minimal, partial, and full specification patterns</li>
+<li>Keep it concise: 1-5 examples per tool</li>
+<li>Focus on ambiguity (only add examples where correct usage isn't obvious from schema)</li>
+</ul>
+</div>
+<div class="zh">
+<p><strong>设置工具使用示例以获得参数准确性：</strong> 为行为清晰性精心设计示例：</p>
+<ul>
+<li>使用真实数据（真实城市名称、合理的价格，而不是"string"或"value"）</li>
+<li>展示最小、部分和完整规范模式的多样性</li>
+<li>保持简洁：每个工具 1-5 个示例</li>
+<li>关注歧义（仅在正确用法从模式看不明显的地方添加示例）</li>
+</ul>
+</div>
+</div>
+
+<h2>Getting started / 开始使用</h2>
+
+<div class="section">
+<div class="en">
+<p>These features are available in beta. To enable them, add the beta header and include the tools you need.</p>
+<p>For detailed API documentation and SDK examples, see our documentation and cookbooks for:</p>
+<ul>
+<li>Tool Search Tool</li>
+<li>Programmatic Tool Calling</li>
+<li>Tool Use Examples</li>
+</ul>
+<p>These features move tool use from simple function calling toward intelligent orchestration. As agents tackle more complex workflows spanning dozens of tools and large datasets, dynamic discovery, efficient execution, and reliable invocation become foundational.</p>
+<p>We're excited to see what you build.</p>
+</div>
+<div class="zh">
+<p>这些功能以测试版提供。要启用它们，请添加测试版标头并包含你需要的工具。</p>
+<p>有关详细的 API 文档和 SDK 示例，请参阅我们的文档和 cookbook：</p>
+<ul>
+<li>工具搜索工具</li>
+<li>程序化工具调用</li>
+<li>工具使用示例</li>
+</ul>
+<p>这些功能将工具使用从简单的函数调用推向智能编排。随着 Agent 处理跨越数十个工具和大型数据集的更复杂工作流，动态发现、高效执行和可靠调用变得基础。</p>
+<p>我们期待看到你构建的内容。</p>
+</div>
+</div>
+
+<div style="text-align: center; margin-top: 60px; color: #999; font-size: 12px;">
+Source: Anthropic Engineering Blog | Translated for reference purposes
+</div>
+
+</body></html>

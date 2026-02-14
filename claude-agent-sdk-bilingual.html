@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building agents with the Claude Agent SDK - 使用 Claude Agent SDK 构建智能体</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.7;
+            color: #1a1a1a;
+            background: #fff;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 60px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+        
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-top: 36px;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e5e5;
+        }
+        
+        h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #222;
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+        
+        .section {
+            margin-bottom: 32px;
+        }
+        
+        .bilingual {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 20px;
+        }
+        
+        .en, .zh {
+            flex: 1;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .en {
+            background: #fafafa;
+            border-left: 3px solid #d97706;
+        }
+        
+        .zh {
+            background: #fef9f3;
+            border-left: 3px solid #ea580c;
+        }
+        
+        .lang-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .en .lang-label {
+            color: #d97706;
+        }
+        
+        .zh .lang-label {
+            color: #ea580c;
+        }
+        
+        p {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .en p {
+            color: #333;
+        }
+        
+        .zh p {
+            color: #333;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .zh li {
+            line-height: 1.8;
+        }
+        
+        .intro-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+        }
+        
+        .highlight-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+        
+        strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        
+        .zh strong {
+            color: #c2410c;
+        }
+        
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 13px;
+            color: #dc2626;
+        }
+        
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #e5e5e5;
+            margin: 32px 0;
+        }
+        
+        .footer {
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e5e5;
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+        }
+        
+        @media print {
+            .container {
+                padding: 30px 40px;
+            }
+            .bilingual {
+                page-break-inside: avoid;
+            }
+            h2 {
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Building agents with the Claude Agent SDK<br><span style="font-size: 26px; color: #666; font-weight: 500;">使用 Claude Agent SDK 构建智能体</span></h1>
+        <p class="subtitle">Anthropic 官方博客 | Anthropic Official Blog</p>
+
+        <div class="intro-box">
+            <div class="bilingual" style="margin-bottom: 0;">
+                <div class="en" style="background: transparent; border: none;">
+                    <p style="font-size: 15px; margin-bottom: 0;"><strong>Key Takeaway:</strong> The Claude Code SDK is being renamed to the Claude Agent SDK, reflecting its broader vision beyond just coding. It gives agents access to a computer—allowing them to write files, run commands, and iterate on work like humans do.</p>
+                </div>
+                <div class="zh" style="background: rgba(255,255,255,0.5); border: none;">
+                    <p style="font-size: 15px; margin-bottom: 0;"><strong>核心要点：</strong>Claude Code SDK 更名为 Claude Agent SDK，体现了其超越编程的更广阔愿景。它为智能体提供计算机访问权限——让它们像人类一样编写文件、运行命令和迭代工作。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>Last year, we shared lessons in building effective agents alongside our customers. Since then, we've released Claude Code, an agentic coding solution that we originally built to support developer productivity at Anthropic.</p>
+                    <p>Over the past several months, Claude Code has become far more than a coding tool. At Anthropic, we've been using it for deep research, video creation, and note-taking, among countless other non-coding applications. In fact, it has begun to power almost all of our major agent loops.</p>
+                    <p>In other words, the agent harness that powers Claude Code (the Claude Code SDK) can power many other types of agents, too. To reflect this broader vision, we're renaming the Claude Code SDK to the <strong>Claude Agent SDK</strong>.</p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>去年，我们与客户分享了构建高效智能体的经验。此后，我们发布了 Claude Code——一个最初为提升 Anthropic 开发者效率而构建的智能编程解决方案。</p>
+                    <p>在过去几个月里，Claude Code 已远不止是一个编程工具。在 Anthropic，我们将其用于深度研究、视频创作和笔记记录等无数非编程场景。事实上，它已经开始驱动我们几乎所有主要的智能体循环。</p>
+                    <p>换句话说，驱动 Claude Code 的智能体框架（即 Claude Code SDK）同样可以驱动许多其他类型的智能体。为体现这一更广阔的愿景，我们将 Claude Code SDK 更名为 <strong>Claude Agent SDK</strong>。</p>
+                </div>
+            </div>
+        </div>
+
+        <h2>Giving Claude a computer · 给 Claude 一台计算机</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>The key design principle behind Claude Code is that Claude needs the same tools that programmers use every day. It needs to be able to find appropriate files in a codebase, write and edit files, lint the code, run it, debug, edit, and sometimes take these actions iteratively until the code succeeds.</p>
+                    <p>We found that by giving Claude access to the user's computer (via the terminal), it had what it needed to write code like programmers do.</p>
+                    <p>But this has also made Claude in Claude Code effective at non-coding tasks. By giving it tools to run bash commands, edit files, create files and search files, Claude can read CSV files, search the web, build visualizations, interpret metrics, and do all sorts of other digital work.</p>
+                    <p><strong>The key design principle behind the Claude Agent SDK is to give your agents a computer, allowing them to work like humans do.</strong></p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>Claude Code 背后的核心设计原则是：Claude 需要程序员每天使用的相同工具。它需要能够在代码库中找到合适的文件、编写和编辑文件、检查代码、运行代码、调试、编辑，有时还需要迭代执行这些操作直到代码成功运行。</p>
+                    <p>我们发现，通过让 Claude 访问用户的计算机（通过终端），它就拥有了像程序员一样编写代码所需的一切。</p>
+                    <p>但这也让 Claude Code 中的 Claude 在非编程任务中表现出色。通过为它提供运行 bash 命令、编辑文件、创建文件和搜索文件的工具，Claude 可以读取 CSV 文件、搜索网页、构建可视化图表、解释指标，并完成各种其他数字工作。</p>
+                    <p><strong>Claude Agent SDK 的核心设计原则是为你的智能体提供一台计算机，让它们像人类一样工作。</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <h2>Creating new types of agents · 创建新型智能体</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>We believe giving Claude a computer unlocks the ability to build agents that are more effective than before. For example, with our SDK, developers can build:</p>
+                    <ul>
+                        <li><strong>Finance agents:</strong> Build agents that can understand your portfolio and goals, as well as help you evaluate investments by accessing external APIs, storing data and running code to make calculations.</li>
+                        <li><strong>Personal assistant agents:</strong> Build agents that can help you book travel and manage your calendar, as well as schedule appointments, put together briefs, and more by connecting to your internal data sources and tracking context across applications.</li>
+                        <li><strong>Customer support agents:</strong> Build agents that can handle high ambiguity user requests, like customer service tickets, by collecting and reviewing user data, connecting to external APIs, messaging users back and escalating to humans when needed.</li>
+                        <li><strong>Deep research agents:</strong> Build agents that can conduct comprehensive research across large document collections by searching through file systems, analyzing and synthesizing information from multiple sources, cross-referencing data across files, and generating detailed reports.</li>
+                    </ul>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>我们相信，给 Claude 一台计算机能够解锁构建比以前更高效智能体的能力。例如，使用我们的 SDK，开发者可以构建：</p>
+                    <ul>
+                        <li><strong>金融智能体：</strong>构建能够理解你的投资组合和目标的智能体，通过访问外部 API、存储数据和运行代码进行计算，帮助你评估投资。</li>
+                        <li><strong>个人助理智能体：</strong>构建能够帮助你预订旅行和管理日程的智能体，通过连接内部数据源并在应用程序间跟踪上下文，安排约会、整理简报等。</li>
+                        <li><strong>客户支持智能体：</strong>构建能够处理高模糊度用户请求的智能体，如客户服务工单，通过收集和审查用户数据、连接外部 API、回复用户消息并在需要时升级到人工处理。</li>
+                        <li><strong>深度研究智能体：</strong>构建能够跨大型文档集合进行全面研究的智能体，通过搜索文件系统、分析和综合多个来源的信息、跨文件交叉引用数据并生成详细报告。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <h2>Building your agent loop · 构建你的智能体循环</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>In Claude Code, Claude often operates in a specific feedback loop:</p>
+                    <div class="highlight-box">
+                        <strong>gather context → take action → verify work → repeat</strong>
+                    </div>
+                    <p>This offers a useful way to think about other agents, and the capabilities they should be given.</p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>在 Claude Code 中，Claude 通常在特定的反馈循环中运行：</p>
+                    <div class="highlight-box">
+                        <strong>收集上下文 → 执行操作 → 验证工作 → 重复</strong>
+                    </div>
+                    <p>这为思考其他智能体及其应具备的能力提供了有用的框架。</p>
+                </div>
+            </div>
+        </div>
+
+        <h2>Gather context · 收集上下文</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>When developing an agent, you want to give it more than just a prompt: it needs to be able to fetch and update its own context.</p>
+                    
+                    <h3>Agentic search and the file system</h3>
+                    <p>The file system represents information that could be pulled into the model's context. When Claude encounters large files, like logs or user-uploaded files, it will decide which way to load these into its context by using bash scripts like <code>grep</code> and <code>tail</code>. In essence, the folder and file structure of an agent becomes a form of <strong>context engineering</strong>.</p>
+                    
+                    <h3>Semantic search</h3>
+                    <p>Semantic search is usually faster than agentic search, but less accurate, more difficult to maintain, and less transparent. It involves 'chunking' the relevant context, embedding these chunks as vectors, and then searching for concepts by querying those vectors. Given its limitations, we suggest starting with agentic search, and only adding semantic search if you need faster results or more variations.</p>
+                    
+                    <h3>Subagents</h3>
+                    <p>Claude Agent SDK supports subagents by default. Subagents are useful for two main reasons. First, they enable <strong>parallelization</strong>: you can spin up multiple subagents to work on different tasks simultaneously. Second, they help manage <strong>context</strong>: subagents use their own isolated context windows, and only send relevant information back to the orchestrator, rather than their full context.</p>
+                    
+                    <h3>Compaction</h3>
+                    <p>When agents are running for long periods of time, context maintenance becomes critical. The Claude Agent SDK's compact feature automatically summarizes previous messages when the context limit approaches, so your agent won't run out of context.</p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>在开发智能体时，你希望给它的不仅仅是一个提示词：它需要能够获取和更新自己的上下文。</p>
+                    
+                    <h3>智能搜索和文件系统</h3>
+                    <p>文件系统代表可以拉入模型上下文的信息。当 Claude 遇到大型文件（如日志或用户上传的文件）时，它会通过使用 <code>grep</code> 和 <code>tail</code> 等 bash 脚本决定如何将这些内容加载到上下文中。本质上，智能体的文件夹和文件结构成为了一种<strong>上下文工程</strong>的形式。</p>
+                    
+                    <h3>语义搜索</h3>
+                    <p>语义搜索通常比智能搜索更快，但准确性较低、更难维护且透明度更低。它涉及将相关上下文"分块"，将这些块嵌入为向量，然后通过查询这些向量来搜索概念。鉴于其局限性，我们建议从智能搜索开始，仅在需要更快结果或更多变化时才添加语义搜索。</p>
+                    
+                    <h3>子智能体</h3>
+                    <p>Claude Agent SDK 默认支持子智能体。子智能体有两个主要用途。首先，它们支持<strong>并行化</strong>：你可以启动多个子智能体同时处理不同任务。其次，它们帮助管理<strong>上下文</strong>：子智能体使用自己独立的上下文窗口，只将相关信息返回给协调器，而不是完整的上下文。</p>
+                    
+                    <h3>上下文压缩</h3>
+                    <p>当智能体长时间运行时，上下文维护变得至关重要。Claude Agent SDK 的压缩功能在接近上下文限制时自动总结之前的消息，这样你的智能体就不会耗尽上下文。</p>
+                </div>
+            </div>
+        </div>
+
+        <h2>Take action · 执行操作</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>Once you've gathered context, you'll want to give your agent flexible ways of taking action.</p>
+                    
+                    <h3>Tools</h3>
+                    <p>Tools are the primary building blocks of execution for your agent. Tools are prominent in Claude's context window, making them the primary actions Claude will consider when deciding how to complete a task. This means you should be conscious about how you design your tools to maximize context efficiency.</p>
+                    
+                    <h3>Bash & scripts</h3>
+                    <p>Bash is useful as a general-purpose tool to allow the agent to do flexible work using a computer.</p>
+                    
+                    <h3>Code generation</h3>
+                    <p>The Claude Agent SDK excels at code generation—and for good reason. Code is precise, composable, and infinitely reusable, making it an ideal output for agents that need to perform complex operations reliably.</p>
+                    
+                    <h3>MCPs (Model Context Protocol)</h3>
+                    <p>The Model Context Protocol (MCP) provides standardized integrations to external services, handling authentication and API calls automatically. This means you can connect your agent to tools like Slack, GitHub, Google Drive, or Asana without writing custom integration code or managing OAuth flows yourself.</p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>一旦收集到上下文，你需要为智能体提供灵活的执行操作方式。</p>
+                    
+                    <h3>工具</h3>
+                    <p>工具是智能体执行的主要构建块。工具在 Claude 的上下文窗口中非常突出，使其成为 Claude 决定如何完成任务时主要考虑的操作。这意味着你应该注意如何设计工具以最大化上下文效率。</p>
+                    
+                    <h3>Bash 和脚本</h3>
+                    <p>Bash 作为一个通用工具很有用，允许智能体使用计算机进行灵活的工作。</p>
+                    
+                    <h3>代码生成</h3>
+                    <p>Claude Agent SDK 擅长代码生成——这是有充分理由的。代码精确、可组合且可无限重用，使其成为需要可靠执行复杂操作的智能体的理想输出。</p>
+                    
+                    <h3>MCP（模型上下文协议）</h3>
+                    <p>模型上下文协议（MCP）提供与外部服务的标准化集成，自动处理身份验证和 API 调用。这意味着你可以将智能体连接到 Slack、GitHub、Google Drive 或 Asana 等工具，而无需编写自定义集成代码或自行管理 OAuth 流程。</p>
+                </div>
+            </div>
+        </div>
+
+        <h2>Verify your work · 验证工作</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>Agents that can check and improve their own output are fundamentally more reliable—they catch mistakes before they compound, self-correct when they drift, and get better as they iterate.</p>
+                    
+                    <h3>Defining rules</h3>
+                    <p>The best form of feedback is providing clearly defined rules for an output, then explaining which rules failed and why. Code linting is an excellent form of rules-based feedback. The more in-depth feedback the better.</p>
+                    
+                    <h3>Visual feedback</h3>
+                    <p>When using an agent to complete visual tasks, like UI generation or testing, visual feedback (in the form of screenshots or renders) can be helpful. For example, if sending an email with HTML formatting, you could screenshot the generated email and provide it back to the model for visual verification.</p>
+                    
+                    <h3>LLM as a judge</h3>
+                    <p>You can also have another language model "judge" the output of your agent based on fuzzy rules. This is generally not a very robust method, and can have heavy latency tradeoffs, but for applications where any boost in performance is worth the cost, it can be helpful.</p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>能够检查和改进自己输出的智能体从根本上更可靠——它们在错误累积之前捕捉到错误，在偏离时自我纠正，并在迭代中变得更好。</p>
+                    
+                    <h3>定义规则</h3>
+                    <p>最好的反馈形式是为输出提供明确定义的规则，然后解释哪些规则失败以及原因。代码检查是基于规则的反馈的绝佳形式。反馈越深入越好。</p>
+                    
+                    <h3>视觉反馈</h3>
+                    <p>当使用智能体完成视觉任务（如 UI 生成或测试）时，视觉反馈（以截图或渲染形式）会很有帮助。例如，如果发送 HTML 格式的电子邮件，你可以截取生成的电子邮件截图并将其提供给模型进行视觉验证。</p>
+                    
+                    <h3>LLM 作为评判者</h3>
+                    <p>你还可以让另一个语言模型基于模糊规则"评判"你的智能体的输出。这通常不是一种非常稳健的方法，可能会带来较大的延迟权衡，但对于任何性能提升都值得成本的应用程序来说，它可能会有所帮助。</p>
+                </div>
+            </div>
+        </div>
+
+        <h2>Testing and improving your agent · 测试和改进你的智能体</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>The best way to improve an agent is to look carefully at its output, especially the cases where it fails, and to put yourself in its shoes: does it have the right tools for the job?</p>
+                    <p>Questions to ask:</p>
+                    <ul>
+                        <li>If your agent misunderstands the task, it might be missing key information. Can you alter the structure of your search APIs to make it easier to find what it needs to know?</li>
+                        <li>If your agent fails at a task repeatedly, can you add a formal rule in your tool calls to identify and fix the failure?</li>
+                        <li>If your agent can't fix its errors, can you give it more useful or creative tools to approach the problem differently?</li>
+                        <li>If your agent's performance varies as you add features, build a representative test set for programmatic evaluations.</li>
+                    </ul>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>改进智能体的最佳方式是仔细检查其输出，特别是它失败的情况，并设身处地为它着想：它是否拥有完成工作的正确工具？</p>
+                    <p>需要思考的问题：</p>
+                    <ul>
+                        <li>如果你的智能体误解了任务，它可能缺少关键信息。你可以改变搜索 API 的结构，让它更容易找到需要知道的内容吗？</li>
+                        <li>如果你的智能体反复在某个任务上失败，你可以在工具调用中添加正式规则来识别和修复失败吗？</li>
+                        <li>如果你的智能体无法修复错误，你可以给它更有用或更有创意的工具来以不同方式解决问题吗？</li>
+                        <li>如果你在添加功能时智能体的性能波动，可以构建一个代表性测试集进行程序化评估。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <h2>Getting started · 开始入门</h2>
+        
+        <div class="section">
+            <div class="bilingual">
+                <div class="en">
+                    <div class="lang-label">English</div>
+                    <p>The Claude Agent SDK makes it easier to build autonomous agents by giving Claude access to a computer where it can write files, run commands, and iterate on its work.</p>
+                    <p>With the agent loop in mind (gathering context, taking action, and verifying work), you can build reliable agents that are easy to deploy and iterate on.</p>
+                </div>
+                <div class="zh">
+                    <div class="lang-label">中文</div>
+                    <p>Claude Agent SDK 通过让 Claude 访问计算机（在那里它可以编写文件、运行命令和迭代工作），使构建自主智能体变得更加容易。</p>
+                    <p>牢记智能体循环（收集上下文、执行操作和验证工作），你可以构建易于部署和迭代的可靠智能体。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="bilingual">
+            <div class="en">
+                <div class="lang-label">English</div>
+                <p><strong>Source:</strong> <a href="https://claude.com/blog/building-agents-with-the-claude-agent-sdk">https://claude.com/blog/building-agents-with-the-claude-agent-sdk</a></p>
+                <p><strong>Documentation:</strong> <a href="https://docs.claude.com/en/api/agent-sdk/overview">https://docs.claude.com/en/api/agent-sdk/overview</a></p>
+            </div>
+            <div class="zh">
+                <div class="lang-label">中文</div>
+                <p><strong>来源：</strong><a href="https://claude.com/blog/building-agents-with-the-claude-agent-sdk">https://claude.com/blog/building-agents-with-the-claude-agent-sdk</a></p>
+                <p><strong>文档：</strong><a href="https://docs.claude.com/en/api/agent-sdk/overview">https://docs.claude.com/en/api/agent-sdk/overview</a></p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Generated on 2026-02-14 | Claude Agent SDK Bilingual Guide</p>
+            <p>本文档为中英文对照学习资料，仅供个人学习使用</p>
+        </div>
+    </div>
+</body>
+</html>

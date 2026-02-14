@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双语对照翻译器 | Bilingual Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .logo svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            max-width: 800px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px;
+            transition: border-color 0.2s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary);
+        }
+
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+            color: var(--text);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Settings Panel */
+        .settings-btn {
+            position: relative;
+        }
+
+        .settings-panel {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            width: 320px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            z-index: 100;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        .settings-panel h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .setting-item {
+            margin-bottom: 16px;
+        }
+
+        .setting-item label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .setting-item input,
+        .setting-item select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .setting-item input:focus,
+        .setting-item select:focus {
+            border-color: var(--primary);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Split View */
+        .split-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .pane-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .pane-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .lang-badge.en {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .lang-badge.zh {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .pane-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pane-content {
+            flex: 1;
+            overflow: auto;
+            background: var(--surface);
+            position: relative;
+        }
+
+        .pane-divider {
+            width: 4px;
+            background: var(--border);
+            cursor: col-resize;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .pane-divider:hover {
+            background: var(--primary);
+        }
+
+        .pane-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 40px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Content Display */
+        .content-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: var(--surface);
+        }
+
+        .content-text {
+            padding: 24px;
+            line-height: 1.8;
+            font-size: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-text h1, .content-text h2, .content-text h3 {
+            margin: 24px 0 16px;
+            color: var(--text);
+        }
+
+        .content-text p {
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .content-text img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 50;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 400px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-wrap: wrap;
+                padding: 12px 16px;
+            }
+
+            .controls {
+                order: 3;
+                width: 100%;
+                max-width: none;
+            }
+
+            .split-container {
+                flex-direction: column;
+            }
+
+            .pane-divider {
+                width: 100%;
+                height: 4px;
+                cursor: row-resize;
+            }
+
+            .settings-panel {
+                right: -60px;
+                width: calc(100vw - 32px);
+                max-width: 320px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>双语对照</span>
+        </div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="urlInput" placeholder="输入网页地址 (Enter URL)..." />
+                <button class="btn btn-primary" onclick="loadFromUrl()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 21h5v-5"/>
+                    </svg>
+                    加载
+                </button>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                本地文件
+            </button>
+            <input type="file" id="fileInput" class="file-input" accept=".html,.htm,.txt,.md" onchange="loadFromFile(event)" />
+            
+            <button class="btn btn-primary" onclick="translateContent()" id="translateBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 8l6 6"/>
+                    <path d="M4 14l6-6 2-3"/>
+                    <path d="M2 5h12"/>
+                    <path d="M7 2h1"/>
+                    <path d="M22 22l-5-10-5 10"/>
+                    <path d="M14 18h6"/>
+                </svg>
+                翻译
+            </button>
+        </div>
+        
+        <div class="settings-btn">
+            <button class="btn btn-secondary btn-icon" onclick="toggleSettings()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+            <div class="settings-panel" id="settingsPanel">
+                <h3>⚙️ 设置 / Settings</h3>
+                
+                <div class="setting-item">
+                    <label>翻译源 / Translation Source</label>
+                    <select id="sourceSelect" onchange="onSourceChange()">
+                        <option value="free">🆓 免费翻译 / Free (LibreTranslate)</option>
+                        <option value="kimi">🔑 Kimi API (需 Key)</option>
+                        <option value="openai">🔑 OpenAI API (需 Key)</option>
+                        <option value="custom">🔑 自定义 / Custom</option>
+                    </select>
+                </div>
+                
+                <div id="apiSettings" style="display: none;">
+                    <div class="setting-item">
+                        <label>API Key</label>
+                        <input type="password" id="apiKey" placeholder="sk-..." />
+                    </div>
+                    <div class="setting-item">
+                        <label>API Endpoint</label>
+                        <input type="text" id="apiEndpoint" value="https://api.moonshot.cn/v1/chat/completions" />
+                    </div>
+                    <div class="setting-item">
+                        <label>模型 / Model</label>
+                        <select id="modelSelect">
+                            <option value="kimi-k2-5">Kimi K2.5</option>
+                            <option value="kimi-latest">Kimi Latest</option>
+                            <option value="moonshot-v1-8k">Moonshot v1-8k</option>
+                            <option value="moonshot-v1-32k">Moonshot v1-32k</option>
+                            <option value="gpt-4">GPT-4</option>
+                            <option value="gpt-3.5-turbo">GPT-3.5-Turbo</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="freeSourceInfo" style="background: #f0fdf4; border: 1px solid #86efac; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 12px; color: #166534;">
+                    <strong>✓ 免费翻译源</strong><br>
+                    使用 LibreTranslate 免费实例，无需 API Key。<br>
+                    速率限制：每小时约 100 次请求。
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%;" onclick="saveSettings()">保存 / Save</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="split-container" id="splitContainer">
+            <!-- Left Pane - Original -->
+            <div class="pane" id="leftPane" style="flex: 1;">
+                <div class="pane-header">
+                    <div class="pane-label">
+                        <span class="lang-badge en">EN</span>
+                        <span>原文 / Original</span>
+                    </div>
+                    <div class="pane-actions">
+                        <button class="btn btn-secondary btn-icon" onclick="copyOriginal()" title="复制">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="pane-content" id="originalContent">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        <h3>加载内容</h3>
+                        <p>输入网页地址或上传本地文件开始翻译<br>Enter URL or upload file to start</p>
+                    </div>
+                </div>
+                <div class="loading-overlay" id="leftLoading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">加载中... / Loading</div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="pane-divider" id="divider"></div>
+
+            <!-- Right Pane - Translated -->
+            <div class="pane" id="rightPane" style="flex: 1;">
+                <div class="pane-header">
+                    <div class="pane-label">
+                        <span class="lang-badge zh">中</span>
+                        <span>译文 / Translated</span>
+                    </div>
+                    <div class="pane-actions">
+                        <button class="btn btn-secondary btn-icon" onclick="copyTranslated()" title="复制">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-secondary btn-icon" onclick="downloadTranslated()" title="下载">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="pane-content" id="translatedContent">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M5 8l6 6"/>
+                            <path d="M4 14l6-6 2-3"/>
+                            <path d="M2 5h12"/>
+                            <path d="M7 2h1"/>
+                            <path d="M22 22l-5-10-5 10"/>
+                            <path d="M14 18h6"/>
+                        </svg>
+                        <h3>等待翻译</h3>
+                        <p>点击"翻译"按钮开始翻译<br>Click "Translate" to start</p>
+                    </div>
+                </div>
+                <div class="loading-overlay" id="rightLoading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">翻译中... / Translating</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Global state
+        let originalText = '';
+        let translatedText = '';
+        let isResizing = false;
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const source = localStorage.getItem('translator_source') || 'free';
+            const apiKey = localStorage.getItem('translator_apiKey') || '';
+            const apiEndpoint = localStorage.getItem('translator_apiEndpoint') || 'https://api.moonshot.cn/v1/chat/completions';
+            const model = localStorage.getItem('translator_model') || 'kimi-k2-5';
+            
+            document.getElementById('sourceSelect').value = source;
+            document.getElementById('apiKey').value = apiKey;
+            document.getElementById('apiEndpoint').value = apiEndpoint;
+            document.getElementById('modelSelect').value = model;
+            
+            onSourceChange();
+        }
+
+        function saveSettings() {
+            const source = document.getElementById('sourceSelect').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const apiEndpoint = document.getElementById('apiEndpoint').value;
+            const model = document.getElementById('modelSelect').value;
+            
+            localStorage.setItem('translator_source', source);
+            localStorage.setItem('translator_apiKey', apiKey);
+            localStorage.setItem('translator_apiEndpoint', apiEndpoint);
+            localStorage.setItem('translator_model', model);
+            
+            toggleSettings();
+            showToast('设置已保存 / Settings saved');
+        }
+        
+        function onSourceChange() {
+            const source = document.getElementById('sourceSelect').value;
+            const apiSettings = document.getElementById('apiSettings');
+            const freeSourceInfo = document.getElementById('freeSourceInfo');
+            
+            if (source === 'free') {
+                apiSettings.style.display = 'none';
+                freeSourceInfo.style.display = 'block';
+            } else {
+                apiSettings.style.display = 'block';
+                freeSourceInfo.style.display = 'none';
+                
+                // Auto-fill default values
+                if (source === 'kimi' && !document.getElementById('apiEndpoint').value.includes('moonshot')) {
+                    document.getElementById('apiEndpoint').value = 'https://api.moonshot.cn/v1/chat/completions';
+                } else if (source === 'openai' && !document.getElementById('apiEndpoint').value.includes('openai')) {
+                    document.getElementById('apiEndpoint').value = 'https://api.openai.com/v1/chat/completions';
+                }
+            }
+        }
+
+        function toggleSettings() {
+            document.getElementById('settingsPanel').classList.toggle('active');
+        }
+
+        // Close settings when clicking outside
+        document.addEventListener('click', function(e) {
+            const settingsBtn = document.querySelector('.settings-btn');
+            if (!settingsBtn.contains(e.target)) {
+                document.getElementById('settingsPanel').classList.remove('active');
+            }
+        });
+
+        // CORS Proxy services
+        const CORS_PROXIES = [
+            url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+            url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+            url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+        ];
+
+        // Load from URL
+        async function loadFromUrl() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                showToast('请输入网址 / Please enter URL');
+                return;
+            }
+
+            showLoading('left', true);
+            
+            let lastError = null;
+            
+            // Try multiple CORS proxies
+            for (const proxyFn of CORS_PROXIES) {
+                try {
+                    const proxyUrl = proxyFn(url);
+                    const response = await fetch(proxyUrl, { 
+                        method: 'GET',
+                        headers: { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }
+                    });
+                    
+                    if (!response.ok) continue;
+                    
+                    const html = await response.text();
+                    
+                    if (html && html.length > 100) {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        
+                        // Remove scripts for security
+                        doc.querySelectorAll('script').forEach(s => s.remove());
+                        
+                        // Extract readable content
+                        const article = doc.querySelector('article') || 
+                                      doc.querySelector('main') || 
+                                      doc.querySelector('[role="main"]') ||
+                                      doc.body;
+                        
+                        // Clean up the content
+                        article.querySelectorAll('nav, header, footer, aside, .sidebar, .advertisement').forEach(el => el.remove());
+                        
+                        // Fix image sources - proxy images through CORS proxy
+                        const baseUrl = new URL(url);
+                        article.querySelectorAll('img').forEach(img => {
+                            const src = img.getAttribute('src');
+                            if (src) {
+                                // Convert relative URLs to absolute
+                                let absoluteUrl;
+                                try {
+                                    absoluteUrl = new URL(src, baseUrl).href;
+                                } catch (e) {
+                                    absoluteUrl = src;
+                                }
+                                
+                                // Skip data URIs
+                                if (absoluteUrl.startsWith('data:')) return;
+                                
+                                // Try to proxy the image
+                                const proxyImageUrl = `https://corsproxy.io/?${encodeURIComponent(absoluteUrl)}`;
+                                img.setAttribute('src', proxyImageUrl);
+                                
+                                // Add error handler to show placeholder
+                                img.setAttribute('onerror', `this.src='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23f3f4f6" width="100" height="100"/><text fill="%236b7280" font-size="12" x="50" y="50" text-anchor="middle">Image</text></svg>'; this.onerror=null;`);
+                                
+                                // Add max-width to prevent overflow
+                                img.style.maxWidth = '100%';
+                                img.style.height = 'auto';
+                            }
+                        });
+                        
+                        // Fix link targets to open in new tab
+                        article.querySelectorAll('a').forEach(a => {
+                            a.setAttribute('target', '_blank');
+                            a.setAttribute('rel', 'noopener noreferrer');
+                        });
+                        
+                        originalText = article.innerHTML;
+                        
+                        displayContent('originalContent', `
+                            <div class="content-text">
+                                <div style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #0369a1;">
+                                    <strong>提示 / Note:</strong> 已通过代理加载网页内容。部分网站可能有访问限制。<br>
+                                    Web content loaded via proxy. Some sites may have restrictions.
+                                </div>
+                                ${originalText}
+                            </div>
+                        `);
+                        
+                        showToast('加载成功 / Loaded successfully');
+                        showLoading('left', false);
+                        return;
+                    }
+                } catch (error) {
+                    lastError = error;
+                    continue;
+                }
+            }
+            
+            // All proxies failed, show error with iframe fallback
+            showLoading('left', false);
+            
+            displayContent('originalContent', `
+                <div class="empty-state" style="padding: 40px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" style="width: 64px; height: 64px;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <h3 style="color: #ef4444;">无法直接加载 / Unable to load</h3>
+                    <p style="max-width: 500px; line-height: 1.8;">
+                        由于浏览器的安全限制（CORS），无法直接从该网站加载内容。<br><br>
+                        <strong>解决方案：</strong><br>
+                        1. <strong>使用本地文件</strong> - 下载网页后通过「本地文件」按钮上传<br>
+                        2. <strong>复制粘贴</strong> - 直接复制网页文本内容<br>
+                        3. <strong>尝试下方嵌入</strong> - 部分网站可能支持（点击重试）<br><br>
+                        Due to browser security restrictions (CORS), cannot load content directly.
+                    </p>
+                    <button class="btn btn-primary" onclick="tryIframeLoad('${url}')" style="margin-top: 16px;">
+                        尝试嵌入 / Try Embed
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()" style="margin-top: 16px; margin-left: 8px;">
+                        上传本地文件 / Upload Local File
+                    </button>
+                </div>
+            `);
+            
+            showToast('加载失败，建议使用本地文件 / Failed, please use local file');
+        }
+        
+        // Try iframe as fallback
+        function tryIframeLoad(url) {
+            displayContent('originalContent', `
+                <div style="padding: 20px; height: 100%;">
+                    <div style="background: #fef3c7; border: 1px solid #fcd34d; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+                        <strong>注意 / Notice:</strong> 
+                        如果下方显示空白或错误，说明该网站禁止嵌入。请使用本地文件方式。<br>
+                        If below is blank, embedding is blocked. Please use local file instead.
+                    </div>
+                    <iframe src="${url}" class="content-frame" style="height: calc(100% - 80px);"></iframe>
+                </div>
+            `);
+        }
+
+        // Load from file
+        function loadFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showLoading('left', true);
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                
+                if (file.name.endsWith('.html') || file.name.endsWith('.htm')) {
+                    originalText = content;
+                } else {
+                    // Plain text
+                    originalText = `<div class="content-text"><pre>${escapeHtml(content)}</pre></div>`;
+                }
+                
+                displayContent('originalContent', originalText);
+                showLoading('left', false);
+                showToast('文件已加载 / File loaded');
+            };
+            reader.readAsText(file);
+        }
+
+        // Display content in pane
+        function displayContent(elementId, content) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = content;
+        }
+
+        // Free translation services
+        const FREE_TRANSLATION_SERVICES = [
+            {
+                name: 'LibreTranslate (de',
+                url: 'https://libretranslate.de/translate',
+                transformRequest: (text) => ({ q: text, source: 'en', target: 'zh', format: 'text' }),
+                transformResponse: (data) => data.translatedText
+            },
+            {
+                name: 'LibreTranslate (translate.fedilab.app)',
+                url: 'https://translate.fedilab.app/translate',
+                transformRequest: (text) => ({ q: text, source: 'en', target: 'zh', format: 'text' }),
+                transformResponse: (data) => data.translatedText
+            },
+            {
+                name: 'LibreTranslate (libretranslate.pussthecat.org)',
+                url: 'https://libretranslate.pussthecat.org/translate',
+                transformRequest: (text) => ({ q: text, source: 'en', target: 'zh', format: 'text' }),
+                transformResponse: (data) => data.translatedText
+            }
+        ];
+
+        // Translate using free service
+        async function translateWithFreeService(text) {
+            const errors = [];
+            
+            for (const service of FREE_TRANSLATION_SERVICES) {
+                try {
+                    // Use CORS proxy
+                    const proxyUrls = [
+                        `https://corsproxy.io/?${encodeURIComponent(service.url)}`,
+                        `https://api.allorigins.win/raw?url=${encodeURIComponent(service.url)}`
+                    ];
+                    
+                    for (const proxyUrl of proxyUrls) {
+                        try {
+                            const response = await fetch(proxyUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify(service.transformRequest(text.substring(0, 5000)))
+                            });
+                            
+                            if (response.ok) {
+                                const data = await response.json();
+                                return service.transformResponse(data);
+                            }
+                        } catch (e) {
+                            continue;
+                        }
+                    }
+                } catch (error) {
+                    errors.push(`${service.name}: ${error.message}`);
+                }
+            }
+            
+            throw new Error('所有免费翻译服务均不可用 / All free translation services unavailable');
+        }
+
+        // Translate content
+        async function translateContent() {
+            if (!originalText) {
+                showToast('请先加载内容 / Please load content first');
+                return;
+            }
+
+            const source = document.getElementById('sourceSelect').value;
+            
+            // Extract text content for translation
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = originalText;
+            const textToTranslate = tempDiv.textContent || tempDiv.innerText || originalText;
+            
+            showLoading('right', true);
+            
+            try {
+                if (source === 'free') {
+                    // Use free translation service
+                    translatedText = await translateWithFreeService(textToTranslate);
+                } else {
+                    // Use API-based translation
+                    const apiKey = document.getElementById('apiKey').value;
+                    if (!apiKey) {
+                        showToast('请配置 API Key / Please configure API Key');
+                        toggleSettings();
+                        showLoading('right', false);
+                        return;
+                    }
+                    
+                    const apiEndpoint = document.getElementById('apiEndpoint').value;
+                    const model = document.getElementById('modelSelect').value;
+                    
+                    const response = await fetch(apiEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: 'You are a professional translator. Translate the following English text to Chinese (Simplified). Preserve the formatting, structure, and meaning. Do not add explanations.'
+                                },
+                                {
+                                    role: 'user',
+                                    content: textToTranslate.substring(0, 100000)
+                                }
+                            ],
+                            temperature: 0.3
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    translatedText = data.choices[0].message.content;
+                }
+                
+                // Wrap in styled div
+                const styledTranslation = `<div class="content-text">${formatTranslation(translatedText)}</div>`;
+                displayContent('translatedContent', styledTranslation);
+                
+                showToast('翻译完成 / Translation complete');
+            } catch (error) {
+                console.error('Translation error:', error);
+                showToast('翻译失败 / Translation failed: ' + error.message);
+                
+                // Show error with help
+                const errorTranslation = `<div class="content-text">
+                    <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 16px; border-radius: 8px; margin-bottom: 20px; color: #dc2626;">
+                        <strong>翻译失败 / Translation Failed</strong><br>
+                        ${error.message}
+                    </div>
+                    <p><strong>建议解决方案 / Suggested Solutions:</strong></p>
+                    <ol style="line-height: 2;">
+                        <li>如果使用免费翻译，请检查网络连接<br>If using free translation, check your network connection</li>
+                        <li>切换到 API 翻译源（需配置 Key）<br>Switch to API translation source (requires API Key)</li>
+                        <li>尝试分段翻译，减少文本长度<br>Try translating in smaller chunks</li>
+                    </ol>
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+                    <p style="color: #64748b;"><em>原文长度 / Original length: ${textToTranslate.length} 字符</em></p>
+                </div>`;
+                displayContent('translatedContent', errorTranslation);
+            }
+            
+            showLoading('right', false);
+        }
+
+        // Format translation text
+        function formatTranslation(text) {
+            // Convert newlines to paragraphs
+            return text.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+        }
+
+        // Copy functions
+        function copyOriginal() {
+            copyToClipboard(getTextContent('originalContent'));
+        }
+
+        function copyTranslated() {
+            copyToClipboard(getTextContent('translatedContent'));
+        }
+
+        function getTextContent(elementId) {
+            const element = document.getElementById(elementId);
+            return element.textContent || element.innerText || '';
+        }
+
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('已复制 / Copied');
+            } catch (err) {
+                showToast('复制失败 / Copy failed');
+            }
+        }
+
+        // Download translated content
+        function downloadTranslated() {
+            if (!translatedText) {
+                showToast('没有可下载的内容 / Nothing to download');
+                return;
+            }
+            
+            const blob = new Blob([translatedText], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'translated.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('已下载 / Downloaded');
+        }
+
+        // Loading overlay
+        function showLoading(side, show) {
+            const loading = document.getElementById(side + 'Loading');
+            loading.classList.toggle('active', show);
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 3000);
+        }
+
+        // Utility: escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Resizable panes
+        const divider = document.getElementById('divider');
+        const leftPane = document.getElementById('leftPane');
+        const rightPane = document.getElementById('rightPane');
+        const container = document.getElementById('splitContainer');
+
+        divider.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            
+            const containerRect = container.getBoundingClientRect();
+            const leftWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100;
+            
+            if (leftWidth > 20 && leftWidth < 80) {
+                leftPane.style.flex = `0 0 ${leftWidth}%`;
+                rightPane.style.flex = `0 0 ${100 - leftWidth}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isResizing = false;
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    translateContent();
+                } else if (e.key === 'o') {
+                    e.preventDefault();
+                    document.getElementById('fileInput').click();
+                }
+            }
+        });
+
+        // Initialize
+        loadSettings();
+        
+        // Check URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlParam = urlParams.get('url');
+        if (urlParam) {
+            document.getElementById('urlInput').value = urlParam;
+            loadFromUrl();
+        }
+    </script>
+</body>
+</html>
